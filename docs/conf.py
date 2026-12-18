@@ -34,6 +34,7 @@ autodoc_mock_imports = [
     "adafruit_st7789",
     "adafruit_seesaw",
     "adafruit_lis3dh",
+    "supervisor",
 ]
 
 
