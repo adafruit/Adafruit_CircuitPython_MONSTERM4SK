@@ -28,6 +28,7 @@ Implementation Notes
 """
 
 # imports
+import sys
 import time
 
 import adafruit_lis3dh
@@ -37,6 +38,7 @@ import digitalio
 import displayio
 import fourwire
 import pwmio
+import supervisor
 import touchio
 from adafruit_seesaw.seesaw import Seesaw
 from adafruit_st7789 import ST7789
@@ -77,7 +79,16 @@ class MonsterM4sk:
             if not supplied
 
         """
-        displayio.release_displays()
+        # Release any display and its resources kept from an earlier run.
+        # The built-in display uses the right eye's pins, so release it too,
+        # even if it is not supervisor.runtime.display.
+        if sys.implementation.version[0] < 11:
+            displayio.release_displays()
+        else:
+            if supervisor.runtime.display:
+                supervisor.runtime.display.deinit()
+            if board.DISPLAY:
+                board.DISPLAY.deinit()
 
         if i2c is None:
             i2c = board.I2C()
@@ -138,6 +149,9 @@ class MonsterM4sk:
         )
 
         self.right_display = ST7789(right_display_bus, width=240, height=240, rowstart=80)
+        # Show the REPL and errors on the right eye, which board.DISPLAY also drives.
+        if sys.implementation.version[0] >= 11:
+            supervisor.runtime.display = self.right_display
 
         # setup accelerometer
         if i2c is not None:
